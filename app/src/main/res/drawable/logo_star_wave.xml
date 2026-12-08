@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mouja "Star wave" logo: brass 8-point zellige star (khatam) holding an emerald radio wave. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#FF0A1A1C"
+        android:strokeColor="#FFC9A14A"
+        android:strokeWidth="3.2"
+        android:strokeLineJoin="round"
+        android:pathData="M50,4 L63.47,17.47 L82.53,17.47 L82.53,36.53 L96,50 L82.53,63.47 L82.53,82.53 L63.47,82.53 L50,96 L36.53,82.53 L17.47,82.53 L17.47,63.47 L4,50 L17.47,36.53 L17.47,17.47 L36.53,17.47 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#59C9A14A"
+        android:strokeWidth="1.2"
+        android:strokeLineJoin="round"
+        android:pathData="M50,13 L60.84,23.84 L76.16,23.84 L76.16,39.16 L87,50 L76.16,60.84 L76.16,76.16 L60.84,76.16 L50,87 L39.16,76.16 L23.84,76.16 L23.84,60.84 L13,50 L23.84,39.16 L23.84,23.84 L39.16,23.84 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF2BB08F"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:pathData="M26,50 q6,-16 12,0 t12,0 t12,0 t12,0" />
+</vector>

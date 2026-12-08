@@ -1,0 +1,9 @@
+*.iml
+.gradle/
+local.properties
+build/
+app/build/
+.idea/
+.kotlin/
+# Personal Claude Code settings for this PC
+.claude/settings.local.json

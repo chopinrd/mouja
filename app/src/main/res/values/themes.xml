@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.RadioReplay" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+    <!-- Mouja "Zellige" palette -->
+    <color name="bg">#FF0A1A1C</color>
+    <color name="accent">#FFC9A14A</color>
+</resources>

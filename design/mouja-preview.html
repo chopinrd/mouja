@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mouja · design preview</title>
+<link href="data/fonts.css" rel="stylesheet">
+<script src="data/snapshot.js"></script>
+<style>
+  :root{
+    --bg:#0A1A1C; --surface:#13292B; --surface2:#1B3538; --line:#24474A;
+    --emerald:#1F8A70; --emerald-l:#2BB08F; --brass:#C9A14A; --brass-l:#E2C27A;
+    --cream:#EDE6D6; --muted:#93AAA5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#061012;color:var(--cream);font-family:Manrope,system-ui,sans-serif;padding:40px 0 80px}
+  .wrap{width:1280px;margin:0 auto}
+  h1{font-family:Fraunces,serif;font-weight:400;font-size:40px;margin:0 0 4px}
+  .lead{color:var(--muted);margin:0 0 28px;font-size:15px}
+  .section-title{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin:44px 0 14px;font-weight:600}
+
+  /* Logo picker */
+  .logos{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .logo-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px 24px 22px;cursor:pointer;transition:.2s;text-align:center}
+  .logo-card:hover{border-color:var(--brass)}
+  .logo-card.active{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass) inset}
+  .logo-card svg{width:150px;height:150px}
+  .logo-card .lockup{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px}
+  .logo-card .lockup svg{width:38px;height:38px}
+  .logo-card h3{margin:14px 0 2px;font-size:15px;font-weight:600}
+  .logo-card p{margin:0;color:var(--muted);font-size:13px}
+  .wordmark{font-family:Fraunces,serif;font-size:30px;letter-spacing:.01em;line-height:1}
+  .wordmark small{display:block;font-family:Amiri,serif;font-size:15px;color:var(--brass);letter-spacing:0;margin-top:4px;text-align:left;direction:rtl;unicode-bidi:isolate;line-height:1.2}
+  .tagline{font-family:Amiri,serif;font-size:26px;color:var(--brass);margin:0 0 10px;text-align:left;width:max-content}
+
+  /* TV frame */
+  .tv{width:1280px;height:720px;border-radius:14px;overflow:hidden;position:relative;background:var(--bg);border:10px solid #050b0c;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .pattern{position:absolute;inset:0;opacity:.055;pointer-events:none}
+  .screen{position:absolute;inset:0;padding:38px 64px}
+  .topbar{display:flex;align-items:center;gap:14px}
+  .topbar .logo svg{width:46px;height:46px;display:block}
+  .spacer{flex:1}
+  .pill{display:flex;align-items:center;gap:10px;padding:10px 20px;border-radius:999px;background:var(--surface2);font-weight:600;font-size:15px;border:1px solid var(--line)}
+  .dot{width:9px;height:9px;border-radius:50%;background:#E5484D;box-shadow:0 0 0 4px rgba(229,72,77,.18);animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(229,72,77,0)}}
+  .clock{color:var(--muted);font-size:15px;margin-left:18px;font-variant-numeric:tabular-nums}
+
+  .hero{margin-top:34px;display:flex;gap:28px;align-items:stretch;height:210px}
+  .hero-card{flex:0 0 640px;display:flex;background:linear-gradient(100deg,var(--surface2),var(--surface));border-radius:18px;overflow:hidden;border:2px solid var(--brass);box-shadow:0 14px 40px rgba(0,0,0,.45),0 0 0 6px rgba(201,161,74,.12);transform:scale(1.015);transform-origin:left center}
+  .hero-card img{width:210px;height:100%;object-fit:cover}
+  .hero-body{padding:22px 26px;display:flex;flex-direction:column;flex:1;min-width:0}
+  .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);font-weight:700}
+  .hero-body h2{font-family:Fraunces,serif;font-weight:400;font-size:27px;line-height:1.15;margin:8px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta{color:var(--muted);font-size:14px}
+  .bar{height:4px;border-radius:4px;background:rgba(237,230,214,.14);margin-top:auto;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--brass);border-radius:4px}
+  .bar-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:8px}
+  .side-list{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .mini{display:flex;gap:14px;align-items:center;background:var(--surface);border-radius:14px;padding:10px;border:1px solid var(--line);flex:1}
+  .mini img{width:62px;height:62px;border-radius:10px;object-fit:cover}
+  .mini b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini span{color:var(--muted);font-size:13px}
+  .mini div{min-width:0}
+
+  .row-title{display:flex;align-items:baseline;gap:12px;margin:34px 0 14px}
+  .row-title h4{margin:0;font-family:Fraunces,serif;font-weight:400;font-size:24px}
+  .row-title span{color:var(--muted);font-size:14px}
+  .shows{display:flex;gap:20px}
+  .show{flex:0 0 172px;border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+  .show img{width:100%;height:190px;object-fit:cover;display:block}
+  .show div{padding:10px 12px}
+  .show b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .show span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+
+  /* Player */
+  .player-bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(50px) saturate(1.2);opacity:.35}
+  .player-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(10,26,28,.35),var(--bg) 75%)}
+  .player{position:absolute;inset:0;display:flex;align-items:center;gap:64px;padding:0 96px}
+  .art{position:relative;width:380px;height:380px;flex:0 0 380px}
+  .art img{width:100%;height:100%;object-fit:cover;border-radius:22px;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+  .art .badge{position:absolute;right:-18px;bottom:-18px;width:76px;height:76px;border-radius:50%;background:var(--bg);display:grid;place-items:center;border:1px solid var(--line)}
+  .art .badge svg{width:52px;height:52px}
+  .pinfo{flex:1;min-width:0}
+  .pinfo h2{font-family:Fraunces,serif;font-weight:400;font-size:44px;line-height:1.1;margin:12px 0 10px}
+  .scrub{position:relative;height:6px;border-radius:6px;background:rgba(237,230,214,.14);margin-top:40px}
+  .scrub i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--emerald),var(--brass));border-radius:6px}
+  .scrub b{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--cream);transform:translate(-50%,-50%);box-shadow:0 0 0 6px rgba(237,230,214,.15)}
+  .times{display:flex;justify-content:space-between;color:var(--muted);font-size:15px;margin-top:12px;font-variant-numeric:tabular-nums}
+  .controls{display:flex;align-items:center;gap:22px;margin-top:34px}
+  .cbtn{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:rgba(27,53,56,.7);font-size:13px;font-weight:700;color:var(--cream)}
+  .cbtn.main{width:92px;height:92px;background:var(--cream);color:var(--bg);border:none;box-shadow:0 0 0 7px rgba(201,161,74,.35)}
+  .cbtn svg{width:30px;height:30px}
+  .hint{color:var(--muted);font-size:13px;margin-top:26px}
+  .note{color:var(--muted);font-size:13px;margin-top:10px}
+  .swatches{display:flex;gap:10px;margin-top:8px}
+  .sw{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .sw i{width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.08)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mouja <span style="font-family:Amiri,serif;color:var(--brass);font-size:30px">موجة</span></h1>
+  <p class="tagline" dir="rtl">ما يفوتك والو</p>
+  <p class="lead">Zellige palette · zellige star logo · TV preview at real 1280×720 size, with live Radio 2M content.</p>
+  <div class="swatches">
+    <div class="sw"><i style="background:#0A1A1C"></i>Night teal</div>
+    <div class="sw"><i style="background:#13292B"></i>Surface</div>
+    <div class="sw"><i style="background:#1F8A70"></i>Emerald</div>
+    <div class="sw"><i style="background:#C9A14A"></i>Brass</div>
+    <div class="sw"><i style="background:#EDE6D6"></i>Cream</div>
+  </div>
+
+  <div class="section-title">1 · Choose a logo (click to preview it in the app)</div>
+  <div class="logos" id="logos"></div>
+
+  <div class="section-title">2 · Home screen</div>
+  <div class="tv" id="tv-home">
+    <svg class="pattern" id="pat1"></svg>
+    <div class="screen">
+      <div class="topbar">
+        <div class="logo" data-logo></div>
+        <div class="wordmark">Mouja<small>ما يفوتك والو</small></div>
+        <div class="spacer"></div>
+        <div class="pill"><span class="dot"></span>Écouter le direct</div>
+        <div class="clock" id="clock">21:30</div>
+      </div>
+
+      <div class="hero">
+        <div class="hero-card" id="hero">
+          <img alt="">
+          <div class="hero-body">
+            <div class="eyebrow">Continuer l'écoute</div>
+            <h2>…</h2>
+            <div class="meta"></div>
+            <div class="bar"><i style="width:34%"></i></div>
+            <div class="bar-row"><span>Reprendre à 34:12</span><span>1:43:10</span></div>
+          </div>
+        </div>
+        <div class="side-list" id="latest"></div>
+      </div>
+
+      <div class="row-title"><h4>Nos émissions</h4><span>Replays de Radio 2M</span></div>
+      <div class="shows" id="shows"></div>
+    </div>
+  </div>
+
+  <div class="section-title">3 · Player screen</div>
+  <div class="tv" id="tv-player">
+    <div class="player-bg" id="pbg"></div>
+    <div class="player-shade"></div>
+    <svg class="pattern" id="pat2"></svg>
+    <div class="player">
+      <div class="art"><img id="part" alt=""><div class="badge" data-logo></div></div>
+      <div class="pinfo">
+        <div class="eyebrow" id="pshow">Freetime</div>
+        <h2 id="ptitle">…</h2>
+        <div class="meta" id="pdate"></div>
+        <div class="scrub"><i style="width:34%"></i><b style="left:34%"></b></div>
+        <div class="times"><span>34:12</span><span>−1:08:58</span></div>
+        <div class="controls">
+          <div class="cbtn">−5m</div>
+          <div class="cbtn">−30</div>
+          <div class="cbtn main"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></div>
+          <div class="cbtn">+30</div>
+          <div class="cbtn">+5m</div>
+        </div>
+        <div class="hint">◀ ▶ pour avancer · OK pour pause · Retour pour les émissions</div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Focused items get a brass outline and a slight lift, which is how the remote's selection will look on the TV.</p>
+</div>
+
+<script>
+const C={bg:'#0A1A1C',emerald:'#1F8A70',emeraldL:'#2BB08F',brass:'#C9A14A',cream:'#EDE6D6'};
+
+// 8-point khatam star (two overlapping squares) as a path.
+function star(cx,cy,R,rot=0){
+  const r=R*Math.cos(Math.PI/4)/Math.cos(Math.PI/8), pts=[];
+  for(let i=0;i<16;i++){const a=(rot+i*22.5-90)*Math.PI/180, rr=i%2?r:R; pts.push([cx+rr*Math.cos(a),cy+rr*Math.sin(a)]);}
+  return 'M'+pts.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L')+'Z';
+}
+const wave=(x0,y,w,amp)=>`M${x0} ${y} q${w/8} ${-amp} ${w/4} 0 t${w/4} 0 t${w/4} 0 t${w/4} 0`;
+
+const LOGOS=[
+  {id:'wave',name:'Star wave',desc:'Brass zellige star holding a radio wave: Mouja, literally.',
+   svg:()=>`<svg viewBox="0 0 100 100"><path d="${star(50,50,46)}" fill="${C.bg}" stroke="${C.brass}" stroke-width="3.2" stroke-linejoin="round"/>
+     <path d="${star(50,50,37)}" fill="none" stroke="${C.brass}" stroke-opacity=".35" stroke-width="1.2" stroke-linejoin="round"/>
+     <path d="${wave(26,50,48,16)}" fill="none" stroke="${C.emeraldL}" stroke-width="5.5" stroke-linecap="round"/></svg>`},
+  {id:'medallion',name:'Tile medallion',desc:'Solid emerald tile with broadcast arcs cut in cream, like a glazed zellige piece.',
+   svg:()=>`<svg viewBox="0 0 100 100"><path d="${star(50,50,47)}" fill="${C.brass}"/>
+     <path d="${star(50,50,43)}" fill="${C.emerald}"/>
+     <circle cx="37" cy="63" r="5.5" fill="${C.cream}"/>
+     <g fill="none" stroke="${C.cream}" stroke-width="5" stroke-linecap="round">
+     <path d="M37 50 A13 13 0 0 1 50 63"/><path d="M37 39 A24 24 0 0 1 61 63"/><path d="M37 28 A35 35 0 0 1 72 63" stroke-opacity=".55"/></g></svg>`},
+  {id:'interlace',name:'Interlaced play',desc:'Two interlaced squares (the classic khatam) around a cream play button.',
+   svg:()=>`<svg viewBox="0 0 100 100">
+     <rect x="20" y="20" width="60" height="60" rx="3" fill="none" stroke="${C.brass}" stroke-width="4.5"/>
+     <rect x="20" y="20" width="60" height="60" rx="3" fill="none" stroke="${C.emeraldL}" stroke-width="4.5" transform="rotate(45 50 50)"/>
+     <path d="M20 35 V20 H35" fill="none" stroke="${C.brass}" stroke-width="4.5"/>
+     <circle cx="50" cy="50" r="19" fill="${C.cream}"/>
+     <path d="M45 41.5 L59 50 L45 58.5 Z" fill="${C.bg}"/></svg>`},
+];
+
+let current='wave';
+function renderLogos(){
+  document.getElementById('logos').innerHTML=LOGOS.map(l=>`
+    <div class="logo-card ${l.id===current?'active':''}" data-id="${l.id}">
+      ${l.svg()}
+      <div class="lockup">${l.svg()}<div class="wordmark">Mouja<small>ما يفوتك والو</small></div></div>
+      <h3>${l.name}</h3><p>${l.desc}</p>
+    </div>`).join('');
+  document.querySelectorAll('.logo-card').forEach(el=>el.onclick=()=>{current=el.dataset.id;renderLogos();});
+  const l=LOGOS.find(x=>x.id===current);
+  document.querySelectorAll('[data-logo]').forEach(el=>el.innerHTML=l.svg());
+}
+renderLogos();
+
+// Faint zellige pattern
+function pattern(id){
+  const s=document.getElementById(id); s.setAttribute('viewBox','0 0 1280 720'); let h='';
+  for(let y=0;y<=720+80;y+=80)for(let x=((y/80)%2)*40;x<=1280+80;x+=80)
+    h+=`<path d="${star(x,y,30)}" fill="none" stroke="${C.cream}" stroke-width="1.2"/>`;
+  s.innerHTML=h;
+}
+pattern('pat1');pattern('pat2');
+
+const clock=()=>document.getElementById('clock').textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+clock();setInterval(clock,30000);
+
+const fmtDate=s=>{const d=new Date(s*1000).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});return d[0].toUpperCase()+d.slice(1);};
+// Scale the 1280px layout down to fit narrow windows.
+const fit=()=>{document.querySelector('.wrap').style.zoom=Math.min(1,(innerWidth-32)/1280);};
+fit();addEventListener('resize',fit);
+
+// Real Radio 2M content, saved locally in data/snapshot.js
+const S=window.SNAPSHOT;
+document.getElementById('shows').innerHTML=S.shows.map(s=>`
+  <div class="show"><img src="${s.img}" alt=""><div><b>${s.name}</b><span>${s.animator||''}</span></div></div>`).join('');
+const ep=S.eps['407'];
+const hero=document.getElementById('hero');
+hero.querySelector('img').src=ep.img;
+hero.querySelector('h2').textContent=ep.subtitle||ep.title;
+hero.querySelector('.meta').textContent=ep.show+' · '+fmtDate(ep.date);
+document.getElementById('part').src=ep.img;
+document.getElementById('pbg').style.backgroundImage=`url("${ep.img}")`;
+document.getElementById('pshow').textContent=ep.show;
+document.getElementById('ptitle').textContent=ep.subtitle||ep.title;
+document.getElementById('pdate').textContent=fmtDate(ep.date)+' · avec '+(ep.animator||'');
+document.getElementById('latest').innerHTML=['461','513'].map(id=>{const e=S.eps[id];
+  return `<div class="mini"><img src="${e.img}" alt=""><div><b>${e.subtitle||e.title}</b><span>${e.show} · ${fmtDate(e.date)}</span></div></div>`;}).join('')
+  + `<div class="mini"><img src="${S.shows[3].img}" alt=""><div><b>${S.shows[3].name}</b><span>Toutes les émissions</span></div></div>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mouja · aperçu de l'app TV</title>
+<script src="data.js"></script>
+<script src="videos.js"></script>
+<style>
+@font-face{font-family:Outfit;src:url(fonts/outfit_regular.ttf);font-weight:400}
+@font-face{font-family:Outfit;src:url(fonts/outfit_medium.ttf);font-weight:500}
+@font-face{font-family:Outfit;src:url(fonts/outfit_semibold.ttf);font-weight:600}
+@font-face{font-family:Outfit;src:url(fonts/outfit_bold.ttf);font-weight:700}
+@font-face{font-family:Outfit;src:url(fonts/outfit_extrabold.ttf);font-weight:800}
+@font-face{font-family:Reem;src:url(fonts/reemkufi_medium.ttf);font-weight:500}
+@font-face{font-family:Reem;src:url(fonts/reemkufi_bold.ttf);font-weight:700}
+:root{--bg:#04140E;--surface:#0A2018;--surface2:#103024;--line:#1E4636;--gold:#D4AF37;--gold2:#F3D47E;--emerald:#0F7A4A;--cream:#F6F0DC;--muted:#A9BDB2;--red:#FF5A5A}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#020a07;overflow:hidden;font-family:Outfit,sans-serif;color:var(--cream)}
+#wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:960px;height:540px;position:relative;overflow:hidden;background:var(--bg);transform-origin:center;flex-shrink:0;border-radius:6px;box-shadow:0 0 0 1px #0c2a1f}
+.note{position:fixed;left:12px;bottom:8px;font:12px Outfit;color:#6d8a7f;z-index:5}
+/* Zellige lumière */
+.bg{position:absolute;inset:0;pointer-events:none}
+.bg svg{position:absolute;inset:0}
+.bg .bright{-webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.45) 40%,transparent 70%);mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.45) 40%,transparent 70%);-webkit-mask-size:600px 600px;mask-size:600px 600px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:spot 16s ease-in-out infinite alternate}
+.bg .warm{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,.10),transparent 70%);animation:warm 16s ease-in-out infinite alternate}
+@keyframes spot{0%{-webkit-mask-position:-300px -60px;mask-position:-300px -60px}50%{-webkit-mask-position:520px 120px;mask-position:520px 120px}100%{-webkit-mask-position:-200px 260px;mask-position:-200px 260px}}
+@keyframes warm{0%{transform:translate(-260px,-40px)}50%{transform:translate(560px,140px)}100%{transform:translate(-160px,280px)}}
+/* motion */
+@keyframes glow{0%,100%{box-shadow:0 0 0 1.5px var(--gold),0 0 8px 1px rgba(212,175,55,.35)}50%{box-shadow:0 0 0 2px var(--gold2),0 0 20px 6px rgba(212,175,55,.5)}}
+@keyframes glowStrong{0%,100%{box-shadow:0 0 0 2px var(--gold),0 0 22px 4px rgba(212,175,55,.45)}50%{box-shadow:0 0 0 2px var(--gold2),0 0 44px 12px rgba(212,175,55,.6)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes ring{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.32);opacity:0}}
+@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes sheen{0%{transform:translateX(-160%) skewX(-18deg)}55%,100%{transform:translateX(900%) skewX(-18deg)}}
+.glow{animation:glow 3s ease-in-out infinite}
+.glow-strong{animation:glowStrong 3.4s ease-in-out infinite}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block;animation:blink 1.4s infinite}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:11px}
+.eq i{display:block;width:3px;height:100%;background:var(--gold);border-radius:1px;transform-origin:bottom;animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
+.sheen{position:absolute;top:-20px;left:0;width:60px;height:300px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:sheen 5s ease-in-out infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* layout */
+.top{position:absolute;left:44px;right:44px;top:14px;display:flex;align-items:center;gap:26px;z-index:3}
+.word{display:flex;flex-direction:column}
+.word b{font-weight:800;font-size:26px;letter-spacing:-1px;line-height:1;display:flex;align-items:center;gap:3px}
+.word span{font-family:Reem;font-weight:500;font-size:11px;color:var(--gold2);margin-top:2px;direction:rtl;text-align:left}
+.tabs{display:flex;gap:4px}
+.tab{background:none;border:none;color:var(--muted);font:600 15px Outfit;padding:6px 13px 4px;border-radius:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tab .u{width:22px;height:2px;border-radius:1px;background:transparent}
+.tab.on{color:var(--cream)}.tab.on .u{background:var(--gold)}
+.tab:hover,.tab:focus-visible{background:var(--gold);color:var(--bg);box-shadow:0 0 16px 2px rgba(212,175,55,.45);outline:none}
+.tab:hover .u{background:transparent}
+.pill{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 18px;border-radius:19px;border:1px solid var(--line);background:rgba(10,32,24,.9);color:var(--cream);font:600 14px Outfit;cursor:pointer;transition:transform .15s}
+.pill.primary{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.pill:hover,.pill:focus-visible{background:var(--cream);color:var(--bg);box-shadow:0 0 0 2px var(--gold2),0 0 18px 4px rgba(212,175,55,.45);transform:scale(1.05);outline:none}
+.pill.primary:hover{background:var(--gold2)}
+.pill svg{width:17px;height:17px;fill:currentColor}
+.screen{position:absolute;left:0;right:0;top:66px;bottom:0;overflow-y:auto;overflow-x:hidden;padding:4px 0 30px 44px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.hidden{display:none}
+.sec{display:flex;align-items:center;gap:8px;font:700 15px Outfit;margin:16px 0 0}
+.sec .ar{font:500 13px Reem;color:var(--muted)}
+.badge{font:700 10px Outfit;letter-spacing:1px;color:var(--gold2);background:var(--surface2);padding:2px 8px;border-radius:8px}
+.row{display:flex;gap:18px;overflow-x:auto;padding:14px 44px 12px 4px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+/* hero */
+.hero{display:flex;align-items:center;height:218px;padding-right:44px}
+.hero .txt{flex:1;padding-right:26px}
+.kicker{font:700 11px Outfit;letter-spacing:2px;color:var(--gold2);display:flex;align-items:center;gap:7px}
+.hero h1{margin:8px 0 0;font:700 26px/30px Outfit;letter-spacing:-.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font:400 12px Outfit;color:var(--muted)}
+.bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);box-shadow:0 0 8px rgba(212,175,55,.6)}
+.cover{position:relative;border-radius:14px;background:var(--surface2);overflow:hidden;flex-shrink:0}
+.cover img{width:100%;height:100%;object-fit:contain;display:block}
+.tagchip{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:11px;background:rgba(0,0,0,.55);font:700 10px Outfit;letter-spacing:1.5px;color:#fff}
+/* cards */
+.rcard{width:276px;flex-shrink:0;display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:rgba(10,32,24,.88);border:1px solid var(--line);cursor:pointer;transition:transform .15s}
+.rcard:hover{transform:scale(1.04);border-color:var(--gold2);box-shadow:0 0 16px 3px rgba(212,175,55,.35)}
+.rcard .t{font:600 14px Outfit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster{width:104px;flex-shrink:0;cursor:pointer}
+.poster .cover{width:104px;height:104px;animation:float 4.6s ease-in-out infinite,glow 3s ease-in-out infinite;transition:transform .15s}
+.poster:hover .cover{transform:scale(1.1)!important}
+.poster .n{font:400 11px Outfit;color:rgba(246,240,220,.85);margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge-live{width:84px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.ringbox{position:relative;width:70px;height:70px;display:flex;align-items:center;justify-content:center}
+.ringbox .ring{position:absolute;inset:2px;border-radius:50%;border:2px solid var(--gold);animation:ring 1.8s ease-out infinite}
+.logo{position:relative;width:62px;height:62px;border-radius:50%;border:2px solid var(--gold);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:transform .15s}
+.logo img{width:78%;height:78%;object-fit:contain}
+.logo.dark{background:var(--surface2)}
+.logo.mono{background:var(--surface2);font:800 19px Outfit;color:var(--gold2)}
+.logo.mono svg{position:absolute;width:40px;height:40px;opacity:.55}
+.logo.mono span{position:relative}
+.badge-live:hover .logo{transform:scale(1.15);border-color:var(--gold2);box-shadow:0 0 18px 5px rgba(212,175,55,.55)}
+.badge-live .n{font:400 11px Outfit;color:rgba(246,240,220,.88);margin-top:6px;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge-live .c{font:400 10px Outfit;color:var(--muted)}
+/* show + player */
+.split{display:flex;padding-right:44px;height:100%}
+.ep{display:flex;align-items:center;gap:14px;padding:10px;border-radius:14px;background:rgba(10,32,24,.88);border:1px solid var(--line);cursor:pointer;margin-bottom:10px;transition:transform .15s}
+.ep:hover{transform:scale(1.02);border-color:var(--gold2);box-shadow:0 0 16px 3px rgba(212,175,55,.35)}
+.round{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:rgba(10,32,24,.9);color:var(--cream);font:700 13px Outfit;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
+.round.main{width:80px;height:80px;background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.round svg{width:44%;height:44%;fill:currentColor}
+.round:hover{background:var(--cream);color:var(--bg);transform:scale(1.08);box-shadow:0 0 0 3px var(--gold2),0 0 22px 6px rgba(212,175,55,.5)}
+input.search{width:100%;height:48px;border-radius:24px;border:1px solid var(--line);background:var(--surface);color:var(--cream);font:400 16px Outfit;padding:0 22px;outline:none}
+input.search:focus{border:2px solid var(--gold2)}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="bg">
+    <svg width="960" height="540" style="opacity:.07"><defs><pattern id="z1" width="42" height="42" patternUnits="userSpaceOnUse"><path id="star" d="M12 2L14.93 4.93L19.07 4.93L19.07 9.07L22 12L19.07 14.93L19.07 19.07L14.93 19.07L12 22L9.07 19.07L4.93 19.07L4.93 14.93L2 12L4.93 9.07L4.93 4.93L9.07 4.93Z" transform="translate(3 3) scale(1.5)" fill="none" stroke="#F3D47E" stroke-width=".55"/></pattern></defs><rect width="960" height="540" fill="url(#z1)"/></svg>
+    <div class="warm"></div>
+    <svg class="bright" width="960" height="540" style="opacity:.55"><defs><pattern id="z2" width="42" height="42" patternUnits="userSpaceOnUse"><use href="#star"/></pattern></defs><rect width="960" height="540" fill="url(#z2)"/></svg>
+  </div>
+
+  <div class="top">
+    <div class="word"><b>mouja<svg width="13" height="13" viewBox="0 0 24 24" style="margin-top:8px"><path d="M12 2L14.93 4.93L19.07 4.93L19.07 9.07L22 12L19.07 14.93L19.07 19.07L14.93 19.07L12 22L9.07 19.07L4.93 19.07L4.93 14.93L2 12L4.93 9.07L4.93 4.93L9.07 4.93Z" fill="#D4AF37"/></svg></b><span>ما يفوتك والو</span></div>
+    <nav class="tabs" id="tabs"></nav>
+    <span style="flex:1"></span>
+    <span id="nowpill"></span>
+    <button class="pill" onclick="go('search')"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><span id="searchLbl">Rechercher</span></button>
+    <span class="meta" id="clock" style="font-size:14px"></span>
+  </div>
+
+  <section class="screen" id="s-home"></section>
+  <section class="screen hidden" id="s-live"></section>
+  <section class="screen hidden" id="s-replays"></section>
+  <section class="screen hidden" id="s-favorites"></section>
+  <section class="screen hidden" id="s-search"></section>
+  <section class="screen hidden" id="s-show" style="padding-top:10px"></section>
+  <section class="screen hidden" id="s-player" style="top:0;padding:0"></section>
+  <section class="screen hidden" id="s-video"></section>
+  <section class="screen hidden" id="s-channel" style="padding-top:10px"></section>
+  <section class="screen hidden" id="s-watch" style="top:0;padding:0;overflow:hidden"></section>
+</div></div>
+<div class="note">Aperçu navigateur de l'app TV · cliquez comme avec la télécommande (survol = sélection) · Échap = retour</div>
+<audio id="audio"></audio>
+
+<script>
+// ---------- icons (drawn, like in the app — no text symbols) ----------
+const IC = {
+  play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>',
+  heartO: '<svg viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>',
+  star: (c='#D4AF37',s=10) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 2L14.93 4.93L19.07 4.93L19.07 9.07L22 12L19.07 14.93L19.07 19.07L14.93 19.07L12 22L9.07 19.07L4.93 19.07L4.93 14.93L2 12L4.93 9.07L4.93 4.93L9.07 4.93Z" fill="${c}"/></svg>`,
+};
+const EQ = '<span class="eq"><i></i><i></i><i></i><i></i></span>';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- live catalog (same rules as LiveCatalog.kt) ----------
+const cleanName = r => r.replace(/^(MA|MRC):-\s*/, '').replace(/\(\d+\s*kbps\)/i, '').replace(/[©®™]/g, '').replace(/\s+/g, ' ').trim();
+const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^radio/, '');
+function classify(name, tags) {
+  const t = (name + ' ' + tags.join(' ')).toLowerCase(); const has = (...w) => w.some(x => t.includes(x));
+  if (has('coran','quran','manarat','islam','sawt al amal','sawt alamal','espoir')) return 'Coran & Spirituel';
+  if (has('mars','sport')) return 'Sport';
+  if (has('amazigh','azawan','achkid','atbir','tamazgha','berb','yan plus')) return 'Amazigh';
+  if (has('rap','hip hop','hip-hop','urban')) return 'Rap & Urbain';
+  if (has('tarab','chaabi','andalou','malhoun','fayroz','oriental','nostalg','oldies')) return 'Chaabi & Tarab';
+  if (has('hit','pop','dance','skyrock','star','u radio','music','groove')) return 'Hits & Pop';
+  if (has('news','actualit','talk','aswat','med radio','medi1','cap radio','atlantic','mfm','radio plus','chada','medina fm','culture','generalist')) return 'Actualités & débats';
+  return 'Autres radios';
+}
+const CATS = ['Actualités & débats','Sport','Chaabi & Tarab','Amazigh','Hits & Pop','Rap & Urbain','Coran & Spirituel','Autres radios'];
+const LIGHT = new Set(['atlanticradio','yabiladichaabimaroc','yabiladiazawanamazigh','yabiladiradio']);
+const logoByKey = Object.fromEntries((window.LOGO_FILES || []).map(f => [f.replace(/\.[^.]+$/, ''), f]));
+const groups = {};
+for (const d of (window.RAW_STATIONS || [])) {
+  if (!d.url_resolved || d.lastcheckok === 0) continue;
+  const name = cleanName(d.name || ''); if (!name) continue;
+  const key = norm(name);
+  const st = { id: d.stationuuid, name, url: d.url_resolved, city: (d.state && d.state.length < 30) ? d.state : '',
+    tags: (d.tags || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean), votes: d.votes || 0,
+    logo: logoByKey[key] ? 'logos/' + logoByKey[key] : null, light: LIGHT.has(key) };
+  st.cat = classify(name, st.tags);
+  if (!groups[key] || groups[key].votes < st.votes) groups[key] = st;
+}
+const LIVE = Object.values(groups).sort((a, b) => b.votes - a.votes);
+
+// ---------- replay shows (real covers saved from the stations) ----------
+const SHOWS = [
+  { st: 'Radio 2M', name: 'Freetime', host: 'Abdou Souiri', img: 'covers/2m-poster-freetime.png', wide: 'covers/2m-cover-freetime.png' },
+  { st: 'Hit Radio', name: 'Momo Morning Show', host: '158 épisodes', img: 'covers/hit-momo-morning-show-18th-season.jpg' },
+  { st: 'Medi1 Radio', name: '1er Café', img: 'covers/medi1-1er-cafe.jpg' },
+  { st: 'Radio 2M', name: 'La BOMBONERA', host: 'Chani, Ramram, Allali', img: 'covers/2m-poster-la-bombonera.png', wide: 'covers/2m-cover-la-bombonera.jpg' },
+  { st: 'Hit Radio', name: 'Invités de Momo', img: 'covers/hit-invites-de-momo.jpg' },
+  { st: 'Medi1 Radio', name: "Chronique d'actualité", img: 'covers/medi1-chronique-d-actualit.jpg' },
+  { st: 'Radio 2M', name: 'Le grand débat du jeudi', host: 'Meryama Tarka', img: 'covers/2m-poster-le-grand-debat-du-jeudi.png', wide: 'covers/2m-cover-le-grand-debat-du-jeudi.png' },
+  { st: 'Hit Radio', name: "L'Game", img: 'covers/hit-lgame.png' },
+  { st: 'Medi1 Radio', name: 'Chronique Santé', img: 'covers/medi1-chronique-sant.jpg' },
+  { st: 'Radio 2M', name: 'Ce jour-là', host: 'Salima Benabou', img: 'covers/2m-poster-ce-jour-la.png', wide: 'covers/2m-cover-ce-jour-la.png' },
+  { st: 'Hit Radio', name: 'Madrassat Momo', img: 'covers/hit-madrassat-momo.png' },
+  { st: 'Medi1 Radio', name: 'Ciné Hebdo', img: 'covers/medi1-cin-hebdo-avec-amna.jpg' },
+  { st: 'Radio 2M', name: 'Miss you', host: 'Avec Salma', img: 'covers/2m-poster-miss-you.jpg', wide: 'covers/2m-cover-miss-you.jpg' },
+  { st: 'Hit Radio', name: 'Top 30', img: 'covers/hit-top-30.png' },
+  { st: 'Medi1 Radio', name: 'Covers and Vibes', img: 'covers/medi1-covers-and-vibes.jpg' },
+  { st: 'Radio 2M', name: "Aujourd'hui c'est demain", host: 'Safia Mjid', img: 'covers/2m-poster-aujourdhui-cest-demain.png', wide: 'covers/2m-cover-aujourdhui-cest-demain.png' },
+  { st: 'Radio 2M', name: 'Nsem3o Lweb', img: 'covers/2m-poster-nsem3o-lweb.png', wide: 'covers/2m-cover-nsem3o-lweb.png' },
+  { st: 'Radio 2M', name: 'كلمة و نغمة', img: 'covers/2m-poster-klmt-w-nghmt.png', wide: 'covers/2m-cover-klmt-w-nghmt.png' },
+  { st: 'Medi1 Radio', name: 'Co-mergence Express', img: 'covers/medi1-co-mergence-express.jpg' },
+];
+const FREETIME_EPS = [
+  ['Retour sur la carrière du Jamaïcain Sean Paul', 'Dimanche 22 novembre', 'https://bo.radio2m.ma/sites/default/files/2026-11/FREETIME%2022%2011%202026%20PODCAST.mp3'],
+  ['Spécial Trunstile, un groupe né à Baltimore', 'Dimanche 15 novembre', 'https://bo.radio2m.ma/sites/default/files/2026-11/FREETIME%2015%2011%202026%20PODCAST.mp3'],
+  ['Spécial Mandess', 'Dimanche 8 novembre'], ["Découvrez la carrière de l'artiste française Zazie", 'Dimanche 1 novembre'],
+  ['Spécial Boy George, leader de Culture Club', 'Dimanche 25 octobre'], ["Retour sur l'histoire de Duran Duran", 'Dimanche 18 octobre'],
+  ['Découvrez la carrière de Suzanne Vega', 'Dimanche 11 octobre'], ['Découvrez la carrière de Shaka Ponk', 'Dimanche 4 octobre'],
+];
+const RESUME = [
+  { title: 'Retour sur la carrière du Jamaïcain Sean Paul', show: 'Freetime', st: 'Radio 2M', img: 'covers/2m-poster-freetime.png', p: 33 },
+  { title: '25 novembre 2014, le sud du Maroc sous l’eau', show: 'Ce jour-là', st: 'Radio 2M', img: 'covers/2m-poster-ce-jour-la.png', p: 62 },
+  { title: 'Interview : Teleperformance', show: 'Invités de Momo', st: 'Hit Radio', img: 'covers/hit-invites-de-momo.jpg', p: 15 },
+];
+const favs = new Set(['Radio Mars', 'Freetime']);
+
+// ---------- YouTube video channels (official channels linked from each station's website) ----------
+// liveVideo = what was live when this preview was made; the app checks this itself every time.
+const VIDEO = [
+  { name: 'Radio Mars', channel: 'UCGBuA7vzbaAzrImRWmI8Iwg', logo: 'covers/logo-radiomars.png', liveVideo: 'po9GoIHmFls', title: 'Moubachara Men Mars - مباشرة من مارس' },
+  { name: 'MFM Radio', channel: 'UCFGC3iySyVURobB8-49Iz6A', logo: 'logos/mfmradio.png', liveVideo: 'Nql5xDuk7y4', title: 'من الملاعب الرياضية · مع محمد أبو السهل' },
+  { name: 'Radio 2M', channel: 'UCSX_h-ZS-8WjEQ45U3rSsgQ', logo: 'covers/logo_radio2m.png' },
+  { name: 'Medi1 Radio', channel: 'UCLY9_wE72IwhJI9d4aT3ACg', logo: 'covers/logo_medi1.png' },
+  { name: 'Hit Radio', channel: 'UCoS0xYkuJq07NU92yFBEfKA', logo: 'covers/logo_hitradio.png' },
+  { name: 'Atlantic Radio', channel: 'UCROqe2Qp8PpuPo29NB_r_Bw', logo: 'logos/atlanticradio.png', light: true, lastVideo: 'dFuVA7I1NY0', title: 'Les Experts avec Badr Saoudi' },
+  { name: 'Chada TV', channel: 'UCuSyI3P8JZOD1nPa_pqjutg', logo: 'covers/logo-chada.png' },
+  { name: 'Radio Aswat', channel: 'UC1qvMMpzeoZoogITNnIYtMA', logo: 'covers/logo-aswat.png' },
+  { name: 'Med Radio', channel: 'UCgEL_zmaQl_8FzOLscGIA-g', logo: 'covers/logo-medradio.png' },
+  { name: 'Cap Radio', channel: 'UC60oFA4VVcBpLyn5G_CVaFg', logo: 'covers/logo-capradio.png' },
+];
+const VIDEO_ICON = '<svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg>';
+
+// ---------- pieces ----------
+const monogram = n => { const w = n.replace(/^radio\s+/i, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean); return !w.length ? '?' : w.length === 1 ? w[0].slice(0, 2).toUpperCase() : (w[0][0] + w[1][0]).toUpperCase(); };
+function logoHtml(s, size = 62) {
+  if (!s.logo) return `<div class="logo mono" style="width:${size}px;height:${size}px;font-size:${size*.3}px">${IC.star('#0F7A4A', size*.65).replace('<svg', '<svg style="position:absolute;opacity:.55"')}<span>${monogram(s.name)}</span></div>`;
+  return `<div class="logo ${s.light ? 'dark' : ''}" style="width:${size}px;height:${size}px"><img src="${s.logo}" alt=""></div>`;
+}
+const liveBadge = (s, i) => `<div class="badge-live" onclick="playLive('${s.id}')"><div class="ringbox"><span class="ring" style="animation-delay:${-i*.3}s"></span>${logoHtml(s)}</div><div class="n" style="${favs.has(s.name) ? 'color:#F3D47E' : ''}">${esc(s.name)}</div>${s.city ? `<div class="c">${esc(s.city)}</div>` : ''}</div>`;
+const poster = (sh, i) => `<div class="poster" onclick="openShow('${esc(sh.name).replace(/'/g, "\\'")}')"><div class="cover" style="animation-delay:${-i*.38}s,${-i*.45}s"><img src="${sh.img}" alt=""></div><div class="n">${esc(sh.name)}</div></div>`;
+const section = (fr, ar, badge) => `<div class="sec">${IC.star()}<span>${fr}</span>${ar ? `<span class="ar">· ${ar}</span>` : ''}${badge ? `<span class="badge">${badge}</span>` : ''}</div>`;
+
+// ---------- screens ----------
+function renderHome() {
+  const hero = SHOWS[0];
+  document.getElementById('s-home').innerHTML = `
+    <div class="hero">
+      <div class="txt">
+        <div class="kicker">${IC.star('#F3D47E')} CONTINUER · FREETIME · RADIO 2M</div>
+        <h1>Retour sur la carrière du Jamaïcain Sean Paul</h1>
+        <div class="meta" style="margin-top:6px;font-size:13px">Dimanche 22 novembre</div>
+        <div class="bar" style="width:250px;margin-top:10px"><i style="width:33%"></i></div>
+        <div style="display:flex;gap:12px;margin-top:14px">
+          <button class="pill primary" onclick="playEp('Freetime',0)">${IC.play}Reprendre</button>
+          <button class="pill" onclick="toggleFav('Freetime',this)">${favs.has('Freetime') ? IC.heart + 'Dans vos favoris' : IC.heartO + 'Favoris'}</button>
+        </div>
+      </div>
+      <div class="cover glow-strong" style="width:470px;height:121px;border-radius:16px"><img src="${hero.wide}" alt=""><span class="sheen"></span><span class="tagchip">${EQ} RADIO 2M</span></div>
+    </div>
+    ${section("Continuer l'écoute", 'كمّل السمع')}
+    <div class="row">${RESUME.map((r, i) => `<div class="rcard" onclick="playEp('${r.show}',0)"><div class="cover glow" style="width:54px;height:54px;border-radius:10px;animation-delay:${-i*.6}s"><img src="${r.img}"></div><div style="min-width:0;flex:1"><div class="t">${esc(r.title)}</div><div class="meta">${r.show} · ${r.st}</div><div class="bar" style="margin-top:7px;height:3px"><i style="width:${r.p}%"></i></div></div></div>`).join('')}</div>
+    ${section('Les émissions', 'البرامج')}
+    <div class="row" style="padding-top:16px;padding-bottom:16px">${SHOWS.map(poster).join('')}</div>
+    ${section('En direct', 'مباشر', LIVE.length + ' RADIOS')}
+    <div class="row">${LIVE.slice(0, 16).map(liveBadge).join('')}<div class="rcard" style="width:120px;height:62px;justify-content:center;border-radius:31px;margin-top:4px" onclick="go('live')"><span style="font:600 14px Outfit;color:#F3D47E;display:flex;align-items:center;gap:6px">Toutes <span style="width:16px;height:16px;display:inline-block;fill:#F3D47E">${IC.arrow}</span></span></div></div>`;
+}
+function renderLive() {
+  const byCat = {}; LIVE.forEach(s => (byCat[s.cat] = byCat[s.cat] || []).push(s));
+  document.getElementById('s-live').innerHTML = `<div class="meta" style="font-size:13px;margin-top:6px">${LIVE.length} radios marocaines en direct · OK pour écouter · appui long pour ajouter aux favoris</div>` +
+    CATS.filter(c => byCat[c]).map(c => section(c, null, byCat[c].length) + `<div class="row">${byCat[c].map(liveBadge).join('')}</div>`).join('');
+}
+function renderReplays() {
+  const logos = { 'Radio 2M': 'covers/logo_radio2m.png', 'Medi1 Radio': 'covers/logo_medi1.png', 'Hit Radio': 'covers/logo_hitradio.png' };
+  const tag = { 'Radio 2M': 'Musique, culture et débats', 'Medi1 Radio': 'Info, débats et magazines', 'Hit Radio': 'Momo Morning Show et les hits' };
+  document.getElementById('s-replays').innerHTML = Object.keys(logos).map(st => `<div style="display:flex;align-items:center;gap:10px;margin-top:14px"><span style="background:#fff;border-radius:6px;padding:3px;width:64px;height:26px;display:flex;align-items:center;justify-content:center"><img src="${logos[st]}" style="max-width:100%;max-height:100%"></span>${section(st, tag[st]).replace('margin:16px 0 0', 'margin:0')}</div><div class="row" style="padding-top:16px;padding-bottom:16px">${SHOWS.filter(s => s.st === st).map(poster).join('')}</div>`).join('');
+}
+function renderFavorites() {
+  const lv = LIVE.filter(s => favs.has(s.name)), sh = SHOWS.filter(s => favs.has(s.name));
+  document.getElementById('s-favorites').innerHTML = (!lv.length && !sh.length) ? '<div style="margin-top:120px;font:700 20px Outfit">Pas encore de favoris.</div>' :
+    (lv.length ? section('Vos radios', 'راديوهاتك') + `<div class="row">${lv.map(liveBadge).join('')}</div>` : '') +
+    (sh.length ? section('Vos émissions', 'برامجك') + `<div class="row" style="padding-top:16px">${sh.map(poster).join('')}</div>` : '');
+}
+function renderSearch() {
+  const el = document.getElementById('s-search');
+  el.innerHTML = `<div style="padding-right:44px;margin-top:6px"><input class="search" id="q" placeholder="Rechercher une radio, une émission, une ville…" oninput="searchResults()"></div><div id="results"><div class="meta" style="margin-top:16px;font-size:14px">Tapez un nom : « Mars », « Amazigh », « Agadir », « Momo »…</div></div>`;
+  setTimeout(() => document.getElementById('q').focus(), 50);
+}
+const fold = s => (s || '').toLowerCase().normalize('NFD').replace(/\p{Mn}+/gu, '');
+function searchResults() {
+  const q = fold(document.getElementById('q').value.trim()), out = document.getElementById('results');
+  if (!q) { out.innerHTML = '<div class="meta" style="margin-top:16px;font-size:14px">Tapez un nom : « Mars », « Amazigh », « Agadir », « Momo »…</div>'; return; }
+  const st = LIVE.filter(s => fold(s.name).includes(q) || fold(s.city).includes(q) || fold(s.cat).includes(q));
+  const sh = SHOWS.filter(s => fold(s.name).includes(q) || fold(s.host).includes(q));
+  out.innerHTML = (!st.length && !sh.length) ? `<div style="margin-top:16px">Aucun résultat pour « ${esc(q)} ».</div>` :
+    (st.length ? section('Radios', 'راديوهات', st.length) + `<div class="row">${st.map(liveBadge).join('')}</div>` : '') +
+    (sh.length ? section('Émissions', 'البرامج', sh.length) + `<div class="row" style="padding-top:16px">${sh.map(poster).join('')}</div>` : '');
+}
+function openShow(name) {
+  const sh = SHOWS.find(s => s.name === name); if (!sh) return;
+  const eps = sh.name === 'Freetime' ? FREETIME_EPS : [0,1,2,3,4,5].map(i => [`${sh.name} — épisode (exemple d'aperçu)`, ['Jeudi 26 novembre','Mercredi 25 novembre','Mardi 24 novembre','Lundi 23 novembre','Jeudi 19 novembre','Mercredi 18 novembre'][i]]);
+  show('show');
+  document.getElementById('s-show').innerHTML = `<div class="split">
+    <div style="width:290px;flex-shrink:0;display:flex;flex-direction:column">
+      <div class="cover glow-strong" style="width:290px;height:${sh.wide ? 74 : 215}px"><img src="${sh.wide || sh.img}"><span class="sheen"></span></div>
+      <div class="kicker" style="margin-top:16px">${IC.star('#F3D47E', 9)} ${sh.st.toUpperCase()}</div>
+      <div style="font:700 26px/29px Outfit;margin-top:6px">${esc(sh.name)}</div>
+      ${sh.host ? `<div style="font:600 14px Outfit;color:#F3D47E;margin-top:4px">${esc(sh.host)}</div>` : ''}
+      <div style="flex:1"></div>
+      <button class="pill" style="align-self:flex-start;margin-bottom:26px" onclick="toggleFav('${esc(sh.name).replace(/'/g, "\\'")}',this)">${favs.has(sh.name) ? IC.heart + 'Dans vos favoris' : IC.heartO + 'Ajouter aux favoris'}</button>
+    </div>
+    <div style="flex:1;margin-left:34px;min-width:0">${section('Replays', 'إعادة الاستماع').replace('margin:16px 0 0', 'margin:0 0 12px')}
+      ${eps.map((e, i) => `<div class="ep" onclick="playEp('${esc(sh.name).replace(/'/g, "\\'")}',${i})"><div class="cover glow" style="width:56px;height:56px;border-radius:10px;animation-delay:${-i*.5}s"><img src="${sh.img}"></div><div style="flex:1;min-width:0"><div style="font:600 15px Outfit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e[0])}</div><div class="meta" style="margin-top:3px">${e[1]}</div>${i === 0 && sh.name === 'Freetime' ? '<div class="bar" style="width:220px;height:3px;margin-top:7px"><i style="width:33%"></i></div>' : ''}</div>${i === 1 && sh.name === 'Freetime' ? `<span class="meta" style="display:flex;align-items:center;gap:4px"><span style="width:14px;height:14px;fill:#A9BDB2;display:inline-block">${IC.check}</span>Écouté</span>` : ''}</div>`).join('')}
+    </div></div>`;
+}
+
+// ---------- Vidéo ----------
+const vids = ch => (window.CHANNEL_VIDEOS || {})[ch.channel] || [];
+const ago = iso => { const d = (Date.now() - new Date(iso)) / 36e5; return d < 1 ? "il y a moins d'une heure" : d < 24 ? `il y a ${Math.round(d)} h` : `il y a ${Math.round(d / 24)} j`; };
+const isPastLive = t => /live|مباشر|direct/i.test(t);
+// A past video: thumbnail with glowing edge, title, channel and age.
+function clipCard(ch, v, i, w = 236) {
+  const h = Math.round(w * 9 / 16), ci = VIDEO.indexOf(ch);
+  return `<div style="width:${w}px;flex-shrink:0;cursor:pointer" onclick="watchVideo(${ci},'${v.id}')">
+    <div class="cover glow" style="width:${w}px;height:${h}px;border-radius:14px;animation-delay:${-i*.4}s">
+      <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" style="object-fit:cover">
+      <span class="sheen"></span>
+      ${isPastLive(v.title) ? '<span class="tagchip">LIVE PASSÉ</span>' : ''}
+      <span style="position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center"><span style="width:14px;height:14px;fill:#fff;display:block">${IC.play}</span></span>
+    </div>
+    <div style="font:600 13px/17px Outfit;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(v.title)}</div>
+    <div class="meta" style="margin-top:2px">${ch.name} · ${ago(v.published)}</div>
+  </div>`;
+}
+function channelChip(ch, i) {
+  const n = vids(ch).length;
+  return `<div class="badge-live" style="width:96px" onclick="openChannel(${VIDEO.indexOf(ch)})"><div class="ringbox">${ch.liveVideo ? `<span class="ring" style="animation-delay:${-i*.3}s"></span>` : ''}<div class="logo ${ch.light ? 'dark' : ''}"><img src="${ch.logo}"></div></div><div class="n">${esc(ch.name)}</div><div class="c">${ch.liveVideo ? '<span style="color:#FF5A5A">● en direct</span>' : n + ' vidéos'}</div></div>`;
+}
+function openChannel(ci) {
+  window.__lastChannel = ci;
+  const ch = VIDEO[ci], list = vids(ch);
+  show('channel');
+  document.getElementById('s-channel').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;padding-right:44px">
+      <div class="logo ${ch.light ? 'dark' : ''}" style="width:64px;height:64px"><img src="${ch.logo}"></div>
+      <div style="flex:1"><div class="kicker">${IC.star('#F3D47E', 9)} CHAÎNE YOUTUBE OFFICIELLE</div><div style="font:700 26px Outfit;margin-top:4px">${esc(ch.name)}</div><div class="meta">${list.length} vidéos récentes · lives passés et émissions</div></div>
+      ${ch.liveVideo ? `<button class="pill primary" onclick="watch(${ci})"><span class="dot" style="background:#04140E"></span>Regarder le direct</button>` : ''}
+      <button class="pill" onclick="alert('Dans l\\'app : ouvre cette chaîne dans l\\'app YouTube de la TV, pour remonter plus loin.')">${IC.arrow}Plus dans YouTube</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,206px);gap:22px 18px;margin-top:22px;padding:6px 4px 30px">${list.map((v, i) => clipCard(ch, v, i, 206)).join('')}</div>`;
+}
+function watchVideo(ci, id) {
+  const ch = VIDEO[ci], v = vids(ch).find(x => x.id === id);
+  watch(ci, id, v ? v.title : '');
+}
+function videoTile(v, i, big) {
+  const live = !!v.liveVideo;
+  const thumb = v.liveVideo || v.lastVideo;
+  const w = big ? 404 : 250, h = big ? 227 : 141;
+  return `<div class="vtile" onclick="watch(${VIDEO.indexOf(v)})" style="width:${w}px;flex-shrink:0;cursor:pointer">
+    <div class="cover ${live ? 'glow-strong' : 'glow'}" style="width:${w}px;height:${h}px;border-radius:16px;animation-delay:${-i*.5}s">
+      ${thumb ? `<img src="https://i.ytimg.com/vi/${thumb}/hqdefault.jpg" style="object-fit:cover" onerror="this.remove()">` : ''}
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;${thumb ? 'background:linear-gradient(0deg,rgba(4,20,14,.85),transparent 60%)' : ''}">
+        ${thumb ? '' : `<div class="logo ${v.light ? 'dark' : ''}" style="width:${big ? 96 : 70}px;height:${big ? 96 : 70}px"><img src="${v.logo}"></div>`}
+      </div>
+      <span class="sheen"></span>
+      <span class="tagchip" style="${live ? 'background:#C8102E' : ''}">${live ? '<span class="dot" style="background:#fff"></span> EN DIRECT' : (thumb ? 'DERNIÈRE VIDÉO' : 'HORS ANTENNE')}</span>
+      <span style="position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center"><span style="width:16px;height:16px;fill:#fff;display:block">${IC.play}</span></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:9px">
+      <span class="logo ${v.light ? 'dark' : ''}" style="width:26px;height:26px;border-width:1px"><img src="${v.logo}"></span>
+      <div style="min-width:0"><div style="font:600 13px Outfit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.title || v.name)}</div><div class="meta">${v.name}${live ? ' · en direct' : ''}</div></div>
+    </div>
+  </div>`;
+}
+function renderVideo() {
+  const live = VIDEO.filter(v => v.liveVideo);
+  const latest = VIDEO.flatMap(ch => vids(ch).map(v => ({ ch, v }))).sort((a, b) => b.v.published.localeCompare(a.v.published)).slice(0, 20);
+  const pastLives = VIDEO.flatMap(ch => vids(ch).filter(v => isPastLive(v.title)).map(v => ({ ch, v }))).sort((a, b) => b.v.published.localeCompare(a.v.published)).slice(0, 16);
+  document.getElementById('s-video').innerHTML =
+    `<div class="meta" style="font-size:13px;margin-top:6px">Les radios en vidéo, depuis leurs chaînes YouTube officielles · direct, lives passés et émissions · lecture ici, en plein écran</div>` +
+    (live.length ? section('En direct en vidéo', 'مباشر بالصورة', live.length + ' EN DIRECT') + `<div class="row" style="padding-top:16px;padding-bottom:18px">${live.map((v, i) => videoTile(v, i, true)).join('')}</div>` : '') +
+    section('Les chaînes', 'القنوات', VIDEO.length) + `<div class="row">${VIDEO.map(channelChip).join('')}</div>` +
+    section('Nouvelles vidéos', 'جديد الفيديو') + `<div class="row" style="padding-top:16px;padding-bottom:18px">${latest.map((x, i) => clipCard(x.ch, x.v, i)).join('')}</div>` +
+    (pastLives.length ? section('Lives à revoir', 'عاود شوف المباشر', pastLives.length) + `<div class="row" style="padding-top:16px;padding-bottom:18px">${pastLives.map((x, i) => clipCard(x.ch, x.v, i)).join('')}</div>` : '');
+}
+function watch(i, videoId, videoTitle) {
+  const v = VIDEO[i];
+  audio.pause();
+  const id = videoId || v.liveVideo || v.lastVideo;
+  const isLive = !videoId && !!v.liveVideo;
+  const src = id
+    ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`
+    : `https://www.youtube.com/embed/live_stream?channel=${v.channel}&autoplay=1&rel=0`;
+  show('watch');
+  document.getElementById('s-watch').innerHTML = `
+    <iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000"></iframe>
+    <div style="position:absolute;left:0;right:0;top:0;padding:14px 22px;display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,rgba(0,0,0,.75),transparent);pointer-events:none">
+      <span class="logo ${v.light ? 'dark' : ''}" style="width:38px;height:38px"><img src="${v.logo}"></span>
+      <div><div style="font:700 15px Outfit">${esc(v.name)}</div><div class="meta">${isLive ? '<span class="dot"></span> EN DIRECT · ' : ''}${esc(videoTitle || v.title || 'Chaîne YouTube officielle')}</div></div>
+      <span style="flex:1"></span>
+      <span class="meta">Retour pour revenir · via YouTube</span>
+    </div>
+    <div style="position:absolute;left:0;right:0;bottom:0;padding:22px 36px 24px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.85));pointer-events:none">
+      <div style="display:flex;align-items:center;gap:14px">
+        <span style="font:600 15px Outfit;width:92px;color:${isLive ? '#F6F0DC' : '#F3D47E'}">${isLive ? '−4:30' : '12:40'}</span>
+        <div style="flex:1;position:relative;height:20px;display:flex;align-items:center">
+          <div class="bar" style="height:6px;width:100%"><i style="width:${isLive ? 94 : 31}%"></i></div>
+          <span class="glow" style="position:absolute;left:calc(${isLive ? 94 : 31}% - 9px);width:18px;height:18px;border-radius:50%;background:#F3D47E"></span>
+        </div>
+        <span class="meta" style="font-size:14px">${isLive ? 'Direct' : '41:05'}</span>
+      </div>
+      <div class="meta" style="font-size:12px;margin-top:6px">Gauche / droite : reculer ou avancer · maintenez pour aller plus vite · OK : pause</div>
+      <div style="display:flex;gap:14px;align-items:center;margin-top:18px">
+        <button class="pill primary">${IC.pause}Pause</button>
+        <button class="pill">${IC.arrow}Ouvrir dans YouTube</button>
+        <span class="meta">Retour pour revenir</span>
+      </div>
+    </div>`;
+}
+
+// ---------- player ----------
+const audio = document.getElementById('audio');
+let now = null;
+function playLive(id) {
+  const s = LIVE.find(x => x.id === id); if (!s) return;
+  now = { live: true, title: s.name, sub: s.cat, desc: ['En direct', s.city].filter(Boolean).join(' · '), station: s, error: '' };
+  startAudio(s.url); renderPlayer();
+}
+function playEp(showName, i) {
+  const sh = SHOWS.find(s => s.name === showName) || SHOWS[0];
+  const e = sh.name === 'Freetime' ? FREETIME_EPS[i] : [RESUME.find(r => r.show === sh.name)?.title || sh.name, 'Jeudi 26 novembre'];
+  now = { live: false, title: e[0], sub: sh.name, desc: sh.st + ' · ' + e[1], img: sh.img, error: '' };
+  if (e[2]) startAudio(e[2]); else { audio.pause(); now.error = "Aperçu : l'audio de cet épisode n'est joué que dans l'app."; }
+  renderPlayer();
+}
+function startAudio(url) {
+  audio.src = url; audio.play().catch(() => { if (now) { now.error = 'Le navigateur bloque ce flux (ou il ne répond pas) — dans l’app TV il est lu directement.'; renderPlayer(); } });
+}
+audio.onerror = () => { if (now) { now.error = (now.live ? now.title : 'Cet épisode') + ' ne répond pas pour le moment.'; renderPlayer(); } };
+audio.onplaying = audio.onpause = () => { if (!document.getElementById('s-player').classList.contains('hidden')) renderPlayer(); renderNowPill(); };
+function renderPlayer() {
+  show('player');
+  const playing = !audio.paused && !audio.error;
+  const art = now.live
+    ? `<div style="position:relative;width:300px;height:300px;display:flex;align-items:center;justify-content:center"><span class="ring" style="position:absolute;inset:30px;border-radius:50%;border:2px solid #D4AF37;animation:ring 1.8s ease-out infinite"></span><span style="position:absolute;inset:30px;border-radius:50%;border:2px solid #D4AF37;animation:ring 1.8s ease-out .6s infinite"></span><span style="position:absolute;inset:30px;border-radius:50%;border:2px solid #D4AF37;animation:ring 1.8s ease-out 1.2s infinite"></span><div class="glow-strong" style="border-radius:50%">${logoHtml(now.station, 230)}</div></div>`
+    : `<div class="cover glow-strong" style="width:290px;height:290px;border-radius:20px"><img src="${now.img}"><span class="sheen"></span></div>`;
+  document.getElementById('s-player').innerHTML = `
+    ${now.live ? '' : `<img src="${now.img}" style="position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(40px);opacity:.25">`}
+    <div style="position:absolute;inset:0;background:rgba(4,20,14,.55)"></div>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 64px;gap:54px">
+      ${art}
+      <div style="flex:1;min-width:0">
+        <div class="kicker">${now.live ? '<span class="dot"></span><span style="color:#FF5A5A">EN DIRECT</span>' : IC.star('#F3D47E') + ' ' + esc(now.sub.toUpperCase())}${playing ? ' &nbsp;' + EQ : ''}</div>
+        <div style="font:700 32px/37px Outfit;margin-top:10px">${esc(now.title)}</div>
+        <div class="meta" style="font-size:14px;margin-top:8px">${esc(now.desc)}</div>
+        ${now.error ? `<div style="font:600 14px Outfit;color:#FF5A5A;margin-top:12px">${esc(now.error)}</div>` : ''}
+        ${now.live ? `<div class="meta" style="font-size:14px;margin-top:26px">${playing ? 'Vous écoutez le direct.' : 'En pause.'}</div>` :
+          `<div class="bar" style="height:6px;margin-top:28px"><i style="width:33%"></i></div><div style="display:flex;justify-content:space-between;margin-top:9px" class="meta"><span>34:12</span><span>−1:08:58</span></div>`}
+        <div style="display:flex;gap:18px;align-items:center;margin-top:26px">
+          ${now.live ? '' : '<button class="round">−5m</button><button class="round">−30</button>'}
+          <button class="round main" onclick="togglePlay()">${playing ? IC.pause : IC.play}</button>
+          ${now.live ? `<button class="pill" onclick="toggleFav('${esc(now.title).replace(/'/g, "\\'")}',this)">${favs.has(now.title) ? IC.heart + 'Dans vos favoris' : IC.heartO + 'Favoris'}</button>` : '<button class="round">+30</button><button class="round">+5m</button>'}
+        </div>
+        <div class="meta" style="margin-top:20px">OK pour pause · Retour pour revenir · la lecture continue en arrière-plan</div>
+      </div>
+    </div>`;
+}
+function togglePlay() { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); }
+function renderNowPill() {
+  document.getElementById('nowpill').innerHTML = now ? `<button class="pill" style="padding:7px 13px;gap:7px;font-size:13px" onclick="renderPlayer()">${!audio.paused ? EQ : IC.pause}<span style="max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(now.title)}</span></button>` : '';
+  // With the "now playing" pill showing: magnifier only.
+  document.getElementById('searchLbl').style.display = now ? 'none' : '';
+}
+function toggleFav(name, btn) {
+  favs.has(name) ? favs.delete(name) : favs.add(name);
+  const on = favs.has(name), long = btn.textContent.includes('Ajouter') || btn.textContent.includes('Dans vos');
+  btn.innerHTML = on ? IC.heart + 'Dans vos favoris' : IC.heartO + (long ? 'Ajouter aux favoris' : 'Favoris');
+}
+
+// ---------- navigation ----------
+const TABS = [['home', 'Accueil'], ['live', 'Direct'], ['video', 'Vidéo'], ['replays', 'Replays'], ['favorites', 'Favoris']];
+let history = ['home'];
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  document.getElementById('s-' + id).classList.remove('hidden');
+  document.querySelector('.top').style.display = (id === 'player' || id === 'watch') ? 'none' : 'flex';
+  if (id !== 'watch') document.getElementById('s-watch').innerHTML = '';
+  if (history[history.length - 1] !== id) history.push(id);
+  renderTabs(id); renderNowPill();
+}
+function go(id) {
+  ({ home: renderHome, live: renderLive, video: renderVideo, replays: renderReplays, favorites: renderFavorites, search: renderSearch })[id]?.();
+  show(id);
+}
+function renderTabs(cur) {
+  document.getElementById('tabs').innerHTML = TABS.map(([id, label]) => `<button class="tab ${cur === id ? 'on' : ''}" onclick="go('${id}')"><span style="display:flex;align-items:center;gap:6px">${id === 'live' ? '<span class="dot"></span>' : ''}${id === 'video' ? `<span style="width:16px;height:16px;fill:currentColor;display:inline-block">${VIDEO_ICON}</span>` : ''}${label}</span><span class="u"></span></button>`).join('');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' || e.key === 'Backspace' && e.target.tagName !== 'INPUT') {
+    history.pop(); const prev = history.pop() || 'home';
+    if (prev === 'channel') { const last = window.__lastChannel; if (last != null) { openChannel(last); return; } }
+    go(['show', 'player', 'watch', 'channel'].includes(prev) ? 'video' : prev);
+  }
+});
+const tick = () => document.getElementById('clock').textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+tick(); setInterval(tick, 15000);
+const fit = () => { const s = Math.min(innerWidth / 980, innerHeight / 560); document.getElementById('stage').style.transform = `scale(${s})`; };
+fit(); addEventListener('resize', fit);
+go('home');
+</script>
+</body>
+</html>
